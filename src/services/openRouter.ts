@@ -5,9 +5,10 @@ export const generateTryOnImage = async (
   userImageUrl: string,
   apiKey: string
 ): Promise<string | null> => {
-  const { setIsLoading, setResultImageUrl } = useImageStore.getState();
+  const { setIsLoading, setResultImageUrl, setError } = useImageStore.getState();
   setIsLoading(true);
-  setResultImageUrl(null); // Clear previous result
+  setResultImageUrl(null);
+  setError(null);
 
   try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -28,14 +29,8 @@ export const generateTryOnImage = async (
                 "type": "text",
                 "text": "You are an expert virtual tailor. Your job is to take the clothing item from the first image and flawlessly fit it onto the person in the second image. The output must be a photorealistic image of only the person wearing the garment, with a clean background. Do not include any text, logos, or extra elements in the final image."
               },
-              {
-                "type": "image_url",
-                "image_url": { "url": garmentImageUrl }
-              },
-              {
-                "type": "image_url",
-                "image_url": { "url": userImageUrl }
-              }
+              { "type": "image_url", "image_url": { "url": garmentImageUrl } },
+              { "type": "image_url", "image_url": { "url": userImageUrl } }
             ]
           }
         ]
@@ -43,13 +38,12 @@ export const generateTryOnImage = async (
     });
 
     if (!response.ok) {
-      throw new Error(`API request failed: ${response.statusText}`);
+      const errorData = await response.json().catch(() => ({}));
+      const errorMessage = errorData?.error?.message || `API request failed: ${response.statusText}`;
+      throw new Error(errorMessage);
     }
 
     const data = await response.json();
-
-    // Note: The exact location of the generated image URL in the response may vary.
-    // We are assuming it might be in `choices[0].message.content` or discoverable as a URL string.
     let resultUrl = data.choices?.[0]?.message?.content;
 
     if (typeof resultUrl !== 'string' || !resultUrl.startsWith('http')) {
@@ -61,13 +55,12 @@ export const generateTryOnImage = async (
       setResultImageUrl(resultUrl);
       return resultUrl;
     } else {
-      throw new Error("No valid image URL found in API response.");
+      throw new Error("No valid image URL found in API response. Check the console for the full response.");
     }
 
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error generating image:", error);
-    alert(`Failed to generate image. Please check your API key and console for details.`);
-    setResultImageUrl(null);
+    setError(error.message || "An unknown error occurred.");
     return null;
   } finally {
     setIsLoading(false);

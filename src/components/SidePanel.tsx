@@ -6,18 +6,13 @@ import ResultDisplay from './ResultDisplay';
 import { generateTryOnImage } from '../services/openRouter';
 
 const SidePanel: React.FC = () => {
-  const { garmentImageUrl, userImageUrl, setGarmentImageUrl, isLoading } = useImageStore();
+  const { garmentImageUrl, userImageUrl, setGarmentImageUrl, isLoading, error, clearImages } = useImageStore();
   const [apiKey, setApiKey] = useState('');
 
   useEffect(() => {
-    // Load saved API key and garment image URL from storage
     chrome.storage.local.get(['garmentImageUrl', 'trionApiKey'], (data) => {
-      if (data.garmentImageUrl) {
-        setGarmentImageUrl(data.garmentImageUrl);
-      }
-      if (data.trionApiKey) {
-        setApiKey(data.trionApiKey);
-      }
+      if (data.garmentImageUrl) setGarmentImageUrl(data.garmentImageUrl);
+      if (data.trionApiKey) setApiKey(data.trionApiKey);
     });
   }, [setGarmentImageUrl]);
 
@@ -31,27 +26,40 @@ const SidePanel: React.FC = () => {
     if (garmentImageUrl && userImageUrl && apiKey) {
       generateTryOnImage(garmentImageUrl, userImageUrl, apiKey);
     } else {
-      alert('Please make sure you have provided an API key, right-clicked a garment, and uploaded your photo.');
+      alert('Please provide an API key, right-click a garment, and upload your photo.');
     }
   };
 
   return (
-    <div className="p-4 flex flex-col h-screen bg-gray-50">
+    <div className="p-4 flex flex-col h-screen bg-gray-50 font-sans">
       <Header />
-      <div className="flex-grow overflow-y-auto py-4">
+      <div className="flex-grow overflow-y-auto py-4 px-1">
         {garmentImageUrl && (
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-gray-700">Garment to Try:</h3>
             <img src={garmentImageUrl} alt="Garment" className="mt-2 rounded-lg w-full shadow-md" />
           </div>
         )}
-        {!userImageUrl && <ImageUploader />}
+        
         {userImageUrl && (
           <div className="mb-4">
-            <h3 className="text-lg font-semibold text-gray-700">Your Photo:</h3>
+            <div className="flex justify-between items-center">
+                <h3 className="text-lg font-semibold text-gray-700">Your Photo:</h3>
+                <button onClick={clearImages} className="text-sm text-blue-600 hover:underline">Clear</button>
+            </div>
             <img src={userImageUrl} alt="User" className="mt-2 rounded-lg w-full shadow-md" />
           </div>
         )}
+
+        {!userImageUrl && <ImageUploader />}
+        
+        {error && (
+            <div className="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-md">
+                <p className="font-bold">Error:</p>
+                <p className="text-sm">{error}</p>
+            </div>
+        )}
+
         <ResultDisplay />
       </div>
       <div className="mt-auto pt-4 border-t bg-white -mx-4 px-4 pb-4">
@@ -62,7 +70,7 @@ const SidePanel: React.FC = () => {
                 type="password"
                 value={apiKey}
                 onChange={handleApiKeyChange}
-                placeholder="Paste your key and it will be saved"
+                placeholder="Paste your key here (it's saved locally)"
                 className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500"
             />
         </div>
@@ -70,7 +78,7 @@ const SidePanel: React.FC = () => {
           <button
             onClick={handleGenerateClick}
             disabled={isLoading || !apiKey}
-            className="w-full mt-4 p-2 font-semibold bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+            className="w-full mt-4 p-2.5 font-bold text-lg bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 disabled:bg-gray-400 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
           >
             {isLoading ? 'Creating Magic...' : 'Generate Try-On'}
           </button>
