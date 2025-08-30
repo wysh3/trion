@@ -2,35 +2,21 @@
   "manifest_version": 3,
   "name": "Trion",
   "version": "1.0",
-  "description": "Virtually try on clothing from any website.",
-  "permissions": [
-    "contextMenus",
-    "sidePanel",
-    "storage"
-  ],
+  "description": "Virtually try on clothes from any image on the web.",
+  "permissions": ["contextMenus", "sidePanel", "storage"],
   "background": {
-    "service_worker": "background/index.ts"
+    "service_worker": "src/background/index.ts",
+    "type": "module"
   },
-  "content_scripts": [
-    {
-      "matches": [
-        "<all_urls>"
-      ],
-      "js": [
-        "content/index.ts"
-      ]
-    }
-  ],
+  "side_panel": {
+    "default_path": "src/sidepanel/index.html"
+  },
   "action": {
-    "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
-    }
+    "default_title": "Click to open Trion"
   },
   "icons": {
-    "16": "icons/icon16.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
+    "16": "public/icons/icon16.png",
+    "48": "public/icons/icon48.png",
+    "128": "public/icons/icon128.png"
   }
 }
