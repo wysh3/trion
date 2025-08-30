@@ -26,10 +26,10 @@ const ImageUploader: React.FC = () => {
     <div
       {...getRootProps()}
       className={`mt-4 p-8 border-2 border-dashed rounded-lg text-center cursor-pointer
-      ${isDragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
+      ${isDragActive ? 'border-primary' : 'border-border'}`}
     >
       <input {...getInputProps()} />
-      <p>Drag & drop your photo here, or click to select a file.</p>
+      <p className="text-muted-foreground">Drag & drop your photo here, or click to select a file.</p>
     </div>
   );
 };

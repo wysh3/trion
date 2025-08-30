@@ -3,6 +3,7 @@ import { useSettingsStore } from '../hooks/useSettingsStore';
 import { Button } from './ui/Button';
 import { Input } from './ui/Input';
 import { Label } from './ui/Label';
+import ThemeSwitcher from './ThemeSwitcher';
 
 const Settings = () => {
   const { apiKey, setApiKey } = useSettingsStore();
@@ -38,6 +39,10 @@ const Settings = () => {
           Save
         </Button>
         {showSavedMessage && <span className="text-green-500">Saved!</span>}
+      </div>
+      <div className="space-y-2">
+        <Label>Theme</Label>
+        <ThemeSwitcher />
       </div>
     </div>
   );

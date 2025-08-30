@@ -10,7 +10,19 @@ import { Button } from './ui/Button';
 
 const SidePanel: React.FC = () => {
   const { view, garmentImageUrl, userImageUrl, setGarmentImageUrl, isLoading, error, clearImages } = useImageStore();
-  const { apiKey } = useSettingsStore();
+  const { apiKey, theme } = useSettingsStore();
+
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.classList.remove('light', 'dark');
+
+    if (theme === 'automatic') {
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.classList.add(systemTheme);
+    } else {
+      root.classList.add(theme);
+    }
+  }, [theme]);
 
   useEffect(() => {
     chrome.storage.local.get(['garmentImageUrl'], (data) => {
@@ -27,14 +39,14 @@ const SidePanel: React.FC = () => {
   };
 
   return (
-    <div className="p-4 flex flex-col h-screen bg-gray-50 font-sans">
+    <div className="p-4 flex flex-col h-screen bg-background font-sans">
       <Header />
       {view === 'main' ? (
         <>
           <div className="flex-grow overflow-y-auto py-4 px-1">
             {garmentImageUrl && (
               <div className="mb-4">
-                <h3 className="text-lg font-semibold text-gray-700">Garment to Try:</h3>
+                <h3 className="text-lg font-semibold text-foreground">Garment to Try:</h3>
                 <img src={garmentImageUrl} alt="Garment" className="mt-2 rounded-lg w-full shadow-md" />
               </div>
             )}
@@ -42,7 +54,7 @@ const SidePanel: React.FC = () => {
             {userImageUrl && (
               <div className="mb-4">
                 <div className="flex justify-between items-center">
-                    <h3 className="text-lg font-semibold text-gray-700">Your Photo:</h3>
+                    <h3 className="text-lg font-semibold text-foreground">Your Photo:</h3>
                     <Button variant="link" onClick={clearImages}>Clear</Button>
                 </div>
                 <img src={userImageUrl} alt="User" className="mt-2 rounded-lg w-full shadow-md" />
@@ -52,7 +64,7 @@ const SidePanel: React.FC = () => {
             {!userImageUrl && <ImageUploader />}
             
             {error && (
-                <div className="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-md">
+                <div className="mt-4 p-3 bg-destructive border border-destructive text-destructive-foreground rounded-md">
                     <p className="font-bold">Error:</p>
                     <p className="text-sm">{error}</p>
                 </div>
@@ -60,7 +72,7 @@ const SidePanel: React.FC = () => {
 
             <ResultDisplay />
           </div>
-          <div className="mt-auto pt-4 border-t bg-white -mx-4 px-4 pb-4">
+          <div className="mt-auto pt-4 border-t bg-background -mx-4 px-4 pb-4">
             {garmentImageUrl && userImageUrl && (
               <Button
                 onClick={handleGenerateClick}

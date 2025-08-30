@@ -13,18 +13,18 @@ const Header: React.FC = () => {
           <ArrowLeft className="h-6 w-6" />
         </Button>
       ) : (
-        <div />
+        <div className="w-10" />
       )}
       <div className="text-center">
-        <h1 className="text-2xl font-bold text-gray-800">Trion</h1>
-        <p className="text-sm text-gray-500">Virtual Try-On Assistant</p>
+        <h1 className="text-2xl font-bold text-foreground">Trion</h1>
+        <p className="text-sm text-muted-foreground">Virtual Try-On Assistant</p>
       </div>
       {view === 'main' ? (
         <Button variant="ghost" size="icon" onClick={() => setView('settings')}>
           <Settings className="h-6 w-6" />
         </Button>
       ) : (
-        <div />
+        <div className="w-10" />
       )}
     </header>
   );
