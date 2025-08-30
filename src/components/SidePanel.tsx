@@ -1,50 +1,80 @@
-import React, { useEffect } from "react";
-import { useImageStore } from "../hooks/useImageStore";
-import { generateImage } from "../services/openRouter";
-import Header from "./Header";
-import ImageUploader from "./ImageUploader";
-import ResultDisplay from "./ResultDisplay";
+import React, { useEffect, useState } from 'react';
+import { useImageStore } from '../hooks/useImageStore';
+import Header from './Header';
+import ImageUploader from './ImageUploader';
+import ResultDisplay from './ResultDisplay';
+import { generateTryOnImage } from '../services/openRouter';
 
 const SidePanel: React.FC = () => {
-  const { garmentImageUrl, userImageUrl, setGarmentImageUrl } = useImageStore();
+  const { garmentImageUrl, userImageUrl, setGarmentImageUrl, isLoading } = useImageStore();
+  const [apiKey, setApiKey] = useState('');
 
   useEffect(() => {
-    const listener = (message: any) => {
-      if (message.name === "trion-image") {
-        setGarmentImageUrl(message.data.value);
+    // Load saved API key and garment image URL from storage
+    chrome.storage.local.get(['garmentImageUrl', 'trionApiKey'], (data) => {
+      if (data.garmentImageUrl) {
+        setGarmentImageUrl(data.garmentImageUrl);
       }
-    };
-    chrome.runtime.onMessage.addListener(listener);
-    return () => {
-      chrome.runtime.onMessage.removeListener(listener);
-    };
+      if (data.trionApiKey) {
+        setApiKey(data.trionApiKey);
+      }
+    });
   }, [setGarmentImageUrl]);
 
-  const handleGenerate = () => {
-    if (garmentImageUrl && userImageUrl) {
-      generateImage(garmentImageUrl, userImageUrl);
+  const handleApiKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newApiKey = e.target.value;
+    setApiKey(newApiKey);
+    chrome.storage.local.set({ trionApiKey: newApiKey });
+  };
+
+  const handleGenerateClick = () => {
+    if (garmentImageUrl && userImageUrl && apiKey) {
+      generateTryOnImage(garmentImageUrl, userImageUrl, apiKey);
+    } else {
+      alert('Please make sure you have provided an API key, right-clicked a garment, and uploaded your photo.');
     }
   };
 
   return (
-    <div className="w-full h-full flex flex-col">
+    <div className="p-4 flex flex-col h-screen bg-gray-50">
       <Header />
-      <div className="flex-grow p-4">
+      <div className="flex-grow overflow-y-auto py-4">
         {garmentImageUrl && (
           <div className="mb-4">
-            <h2 className="text-lg font-medium text-gray-900">Garment Image</h2>
-            <img src={garmentImageUrl} alt="Garment" className="w-full" />
+            <h3 className="text-lg font-semibold text-gray-700">Garment to Try:</h3>
+            <img src={garmentImageUrl} alt="Garment" className="mt-2 rounded-lg w-full shadow-md" />
           </div>
         )}
-        <ImageUploader />
-        <button
-          onClick={handleGenerate}
-          disabled={!garmentImageUrl || !userImageUrl}
-          className="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 disabled:bg-gray-400"
-        >
-          Generate
-        </button>
+        {!userImageUrl && <ImageUploader />}
+        {userImageUrl && (
+          <div className="mb-4">
+            <h3 className="text-lg font-semibold text-gray-700">Your Photo:</h3>
+            <img src={userImageUrl} alt="User" className="mt-2 rounded-lg w-full shadow-md" />
+          </div>
+        )}
         <ResultDisplay />
+      </div>
+      <div className="mt-auto pt-4 border-t bg-white -mx-4 px-4 pb-4">
+        <div className="space-y-2">
+            <label htmlFor="api-key" className="text-sm font-medium text-gray-600">OpenRouter API Key</label>
+            <input
+                id="api-key"
+                type="password"
+                value={apiKey}
+                onChange={handleApiKeyChange}
+                placeholder="Paste your key and it will be saved"
+                className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500"
+            />
+        </div>
+        {garmentImageUrl && userImageUrl && (
+          <button
+            onClick={handleGenerateClick}
+            disabled={isLoading || !apiKey}
+            className="w-full mt-4 p-2 font-semibold bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+          >
+            {isLoading ? 'Creating Magic...' : 'Generate Try-On'}
+          </button>
+        )}
       </div>
     </div>
   );

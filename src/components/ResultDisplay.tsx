@@ -1,21 +1,21 @@
-import React from "react";
-import { useImageStore } from "../hooks/useImageStore";
+import React from 'react';
+import { useImageStore } from '../hooks/useImageStore';
 
 const ResultDisplay: React.FC = () => {
-  const { resultImageUrl, isLoading, error } = useImageStore();
+  const { resultImageUrl, isLoading } = useImageStore();
+
+  if (isLoading) {
+    return <div className="mt-4 text-center">Generating your image...</div>;
+  }
+
+  if (!resultImageUrl) {
+    return null;
+  }
 
   return (
-    <div className="p-4">
-      {isLoading && <p>Loading...</p>}
-      {error && <p className="text-red-500">{error}</p>}
-      {resultImageUrl && (
-        <div>
-          <h2 className="text-lg font-medium text-gray-900">Result</h2>
-          <div className="mt-2">
-            <img src={resultImageUrl} alt="Result" className="w-full" />
-          </div>
-        </div>
-      )}
+    <div className="mt-4">
+      <h3 className="text-lg font-semibold">Your Virtual Try-On:</h3>
+      <img src={resultImageUrl} alt="Generated try-on" className="mt-2 rounded-lg w-full" />
     </div>
   );
 };
