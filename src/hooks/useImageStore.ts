@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 
 interface ImageState {
+  view: 'main' | 'settings';
   garmentImageUrl: string | null;
   userImageUrl: string | null;
   resultImageUrl: string | null;
   isLoading: boolean;
   error: string | null; // Add error state
+  setView: (view: 'main' | 'settings') => void;
   setGarmentImageUrl: (url: string | null) => void;
   setUserImageUrl: (url: string | null) => void;
   setResultImageUrl: (url: string | null) => void;
@@ -15,11 +17,13 @@ interface ImageState {
 }
 
 export const useImageStore = create<ImageState>((set) => ({
+  view: 'main',
   garmentImageUrl: null,
   userImageUrl: null,
   resultImageUrl: null,
   isLoading: false,
   error: null,
+  setView: (view) => set({ view }),
   setGarmentImageUrl: (url) => set({ garmentImageUrl: url, error: null }),
   setUserImageUrl: (url) => set({ userImageUrl: url, resultImageUrl: null, error: null }),
   setResultImageUrl: (url) => set({ resultImageUrl: url }),

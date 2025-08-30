@@ -1,6 +1,7 @@
 const esbuild = require('esbuild');
 const fs = require('fs-extra');
 const { exec } = require('child_process');
+const tsconfigPaths = require('./esbuild-tsconfig-paths.cjs');
 
 (async () => {
   try {
@@ -39,6 +40,7 @@ const { exec } = require('child_process');
       define: {
         'process.env.NODE_ENV': '"production"',
       },
+      plugins: [tsconfigPaths()],
     });
 
     if (result.errors.length > 0) {
