@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useLayoutEffect, useEffect, useState } from 'react';
 import { ZoomIn, Loader } from 'lucide-react';
 import { useImageStore } from '../hooks/useImageStore';
 import { useSettingsStore } from '../hooks/useSettingsStore';
@@ -30,17 +30,24 @@ const SidePanel: React.FC = () => {
   const [viewerImage, setViewerImage] = useState<string | null>(null);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
 
-  useEffect(() => {
-    const applyTheme = () => {
-      const root = window.document.documentElement;
-      root.classList.remove('light', 'dark');
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      root.classList.add(theme === 'automatic' ? systemTheme : theme);
-    };
-    applyTheme();
+  useLayoutEffect(() => {
+    // Apply theme synchronously to prevent flash
+    const root = window.document.documentElement;
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    const appliedTheme = theme === 'automatic' ? systemTheme : theme;
+    root.classList.remove('light', 'dark');
+    root.classList.add(appliedTheme);
+    
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    mediaQuery.addEventListener('change', applyTheme);
-    return () => mediaQuery.removeEventListener('change', applyTheme);
+    const handleThemeChange = () => {
+      const newSystemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      const newAppliedTheme = theme === 'automatic' ? newSystemTheme : theme;
+      root.classList.remove('light', 'dark');
+      root.classList.add(newAppliedTheme);
+    };
+    
+    mediaQuery.addEventListener('change', handleThemeChange);
+    return () => mediaQuery.removeEventListener('change', handleThemeChange);
   }, [theme]);
 
   useEffect(() => {
@@ -142,18 +149,18 @@ const SidePanel: React.FC = () => {
           </div>
         </div>
         
-        <div className="p-4 border-t border-border bg-background">
+        <div className="p-4 bg-background">
           <div className="relative">
             <Input
               placeholder="A blue shirt, a red dress..."
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              className="pr-24"
+              className="pr-24 rounded-full input-focus-theme pl-4"
             />
             <Button
               onClick={handleGenerateClick}
               disabled={!apiKey || !garmentImageUrl || !finalUserImageUrl || isLoading}
-              className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-2"
+              className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-2 rounded-full h-9 px-3"
             >
               {isLoading ? (
                 <>

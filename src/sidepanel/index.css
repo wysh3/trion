@@ -73,4 +73,10 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+
+  /* Strong focus effect - darker in light mode, lighter in dark mode */
+  .input-focus-theme:focus-visible {
+    background-color: hsl(var(--foreground) / 0.095);
+    outline: none;
+  }
 }
