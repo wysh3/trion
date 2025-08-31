@@ -8,16 +8,15 @@ async function urlToDataUrl(url: string): Promise<string> {
   if (url.startsWith('data:')) {
     return url;
   }
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch image from ${url}: ${response.statusText}`);
-  }
-  const blob = await response.blob();
+  // Use the background script to fetch images and bypass CORS
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
+    chrome.runtime.sendMessage({ type: 'fetchImage', url }, (response) => {
+      if (response.error) {
+        reject(new Error(response.error));
+      } else {
+        resolve(response.dataUrl);
+      }
+    });
   });
 }
 
@@ -25,7 +24,7 @@ export const generateTryOnImage = async (
   userImageUrl: string,
   apiKey: string,
   prompt?: string,
-  garmentImageUrl?: string
+  garmentImageUrls?: string[]
 ): Promise<string | null> => {
   const { setResultImageUrl, setError, setIsLoading } = useImageStore.getState();
   setResultImageUrl(null);
@@ -36,19 +35,31 @@ export const generateTryOnImage = async (
     const userDataUrl = await urlToDataUrl(userImageUrl);
     let messages: any[] = [];
 
-    if (garmentImageUrl) {
-      // If garment image is provided, use the original try-on flow
-      const outfitDataUrl = await urlToDataUrl(garmentImageUrl);
-      const detailedPrompt = `Create a professional e-commerce fashion photo. Take the outfit from the first image provided and place it on the person from the second image. The final image should be a realistic, full-body shot of the person wearing the outfit, with the lighting and shadows adjusted to match a studio environment. If there is an additional prompt, use it to influence the style. Additional prompt: "${prompt || 'None'}"`;
+    if (garmentImageUrls && garmentImageUrls.length > 0) {
+      // Convert all garment images to data URLs
+      const garmentDataUrls = await Promise.all(
+        garmentImageUrls.map(url => urlToDataUrl(url))
+      );
+
+      // Create a detailed prompt that includes multiple garments
+      const garmentCount = garmentDataUrls.length;
+      const garmentDescription = garmentCount === 1
+        ? "the garment from the first image"
+        : `all ${garmentCount} garments from the provided images`;
+      
+      const detailedPrompt = `Create a professional e-commerce fashion photo. Take ${garmentDescription} and place them on the person from the last image. The final image should be a realistic, full-body shot of the person wearing all the garments combined, with the lighting and shadows adjusted to match a studio environment. If there is an additional prompt, use it to influence the style. Additional prompt: "${prompt || 'None'}"`;
+
+      // Build content array with text and all images
+      const content: any[] = [
+        { type: "text", text: detailedPrompt },
+        ...garmentDataUrls.map(url => ({ type: "image_url", image_url: { url } })),
+        { type: "image_url", image_url: { url: userDataUrl } }
+      ];
 
       messages = [
         {
           role: "user",
-          content: [
-            { type: "text", text: detailedPrompt },
-            { type: "image_url", image_url: { url: outfitDataUrl } },
-            { type: "image_url", image_url: { url: userDataUrl } },
-          ],
+          content: content,
         },
       ];
     } else {

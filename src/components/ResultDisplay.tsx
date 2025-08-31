@@ -28,7 +28,7 @@ const ResultDisplay: React.FC = () => {
   if (!resultImageUrl) {
     return (
       <div className="flex items-center justify-center min-h-40 bg-muted/10 rounded-lg border border-dashed border-border">
-        <p className="text-muted-foreground text-sm">Your try-on result will appear here</p>
+        <p className="text-muted-foreground text-sm text-center max-w-[150px]">Your try-on result will appear here</p>
       </div>
     );
   }

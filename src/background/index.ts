@@ -15,6 +15,32 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
+chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
+  if (request.type === 'fetchImage') {
+    fetch(request.url)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Failed to fetch image from ${request.url}: ${response.statusText}`);
+        }
+        return response.blob();
+      })
+      .then(blob => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          sendResponse({ dataUrl: reader.result as string });
+        };
+        reader.onerror = () => {
+            sendResponse({ error: 'Failed to read image blob.' });
+        }
+        reader.readAsDataURL(blob);
+      })
+      .catch(error => {
+        sendResponse({ error: error.message });
+      });
+    return true; // Indicates that the response is sent asynchronously
+  }
+});
+
 // Listen for when the context menu item is clicked
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (tab?.id) {

@@ -1,9 +1,10 @@
 import React, { useLayoutEffect, useEffect, useState } from 'react';
-import { ZoomIn, Loader } from 'lucide-react';
+import { ZoomIn, Loader, X } from 'lucide-react';
 import { useImageStore } from '../hooks/useImageStore';
 import { useSettingsStore } from '../hooks/useSettingsStore';
 import Header from './Header';
 import ImageUploader from './ImageUploader';
+import MultiImageUploader from './MultiImageUploader';
 import ResultDisplay from './ResultDisplay';
 import Settings from './Settings';
 import Setup from './Setup';
@@ -15,13 +16,12 @@ import { Input } from './ui/Input';
 const SidePanel: React.FC = () => {
   const {
     view,
-    garmentImageUrl,
+    garmentImageUrls,
     userImageUrl,
     defaultUserImageUrl,
-    resultImageUrl,
     isLoading,
     setUserImageUrl,
-    setGarmentImageUrl,
+    setGarmentImageUrls,
     error,
     clearImages,
   } = useImageStore();
@@ -53,20 +53,20 @@ const SidePanel: React.FC = () => {
   useEffect(() => {
     chrome.storage.local.get(['garmentImageUrl'], (data) => {
       if (data.garmentImageUrl) {
-        setGarmentImageUrl(data.garmentImageUrl);
+        setGarmentImageUrls([data.garmentImageUrl]);
         chrome.storage.local.remove('garmentImageUrl');
       }
     });
-  }, [setGarmentImageUrl]);
+  }, [setGarmentImageUrls]);
 
   const handleGenerateClick = () => {
     const imageToUse = userImageUrl || defaultUserImageUrl;
     if (imageToUse && apiKey) {
-      if (!garmentImageUrl && !prompt) {
-        alert('Please provide either a garment image or a prompt.');
+      if (garmentImageUrls.length === 0 && !prompt) {
+        alert('Please provide either garment images or a prompt.');
         return;
       }
-      generateTryOnImage(imageToUse, apiKey, prompt, garmentImageUrl || undefined);
+      generateTryOnImage(imageToUse, apiKey, prompt, garmentImageUrls.length > 0 ? garmentImageUrls : undefined);
     } else {
       alert('Please provide an API key and a user image.');
     }
@@ -74,7 +74,6 @@ const SidePanel: React.FC = () => {
 
   const finalUserImageUrl = userImageUrl || defaultUserImageUrl;
   const needsSetup = !apiKey || !finalUserImageUrl;
-  const hasResult = !!resultImageUrl;
 
   const handleImageClick = (imageUrl: string) => {
     setViewerImage(imageUrl);
@@ -91,55 +90,60 @@ const SidePanel: React.FC = () => {
     return (
       <div className="flex-1 flex flex-col overflow-hidden">
         <div className="flex-1 flex flex-col p-4 space-y-4 overflow-auto">
-          <div className="flex gap-4 flex-shrink-0 justify-end flex-wrap">
-            {garmentImageUrl ? (
-              <div className={`${hasResult ? 'scale-90 origin-center transition-all duration-300' : ''}`}>
-                <h3 className="text-sm font-semibold text-muted-foreground mb-1">Garment</h3>
-                <div
-                  className="relative group cursor-pointer rounded-lg shadow-lg overflow-hidden"
-                  onClick={() => handleImageClick(garmentImageUrl)}
-                >
-                  <img
-                    src={garmentImageUrl}
-                    alt="Garment"
-                    className={`${hasResult ? 'w-20 h-20' : 'w-24 h-24'} object-cover transition-transform group-hover:scale-110 duration-300`}
-                  />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                    <ZoomIn className="w-5 h-5 text-white" />
-                  </div>
-                </div>
+          <div className="flex flex-wrap items-start gap-4">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="text-sm font-semibold text-muted-foreground">Garments</h3>
+                {garmentImageUrls.length > 0 && (
+                  <span className="text-xs font-normal text-muted-foreground">
+                    ({garmentImageUrls.length})
+                  </span>
+                )}
               </div>
-            ) : <div></div>}
-            
-            {finalUserImageUrl && (
-              <div className={`${hasResult ? 'scale-90 origin-center transition-all duration-300' : ''}`}>
-                <div className="flex justify-between items-center">
-                  <h3 className="text-sm font-semibold text-muted-foreground mb-1">Your Photo</h3>
-                  {userImageUrl && <Button variant="link" size="sm" onClick={clearImages} className="h-auto p-0 text-xs">Clear</Button>}
-                </div>
-                <div
-                  className="relative group cursor-pointer rounded-lg shadow-lg overflow-hidden"
-                  onClick={() => handleImageClick(finalUserImageUrl)}
-                >
+              <MultiImageUploader
+                onImagesChange={setGarmentImageUrls}
+                images={garmentImageUrls}
+                label=""
+                maxFiles={10}
+                onImageClick={handleImageClick}
+              />
+            </div>
+            <div className="flex-shrink-0">
+              <h3 className="text-sm font-semibold text-muted-foreground mb-1 text-left">Your Photo</h3>
+              {finalUserImageUrl ? (
+                <div className="relative group rounded-lg overflow-hidden shadow-lg border border-border">
                   <img
                     src={finalUserImageUrl}
                     alt="User"
-                    className={`${hasResult ? 'w-20 h-20' : 'w-24 h-24'} object-cover transition-transform group-hover:scale-110 duration-300`}
+                    className="w-20 h-20 object-cover"
                   />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                   <button
+                    onClick={() => handleImageClick(finalUserImageUrl)}
+                    className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center"
+                  >
                     <ZoomIn className="w-5 h-5 text-white" />
-                  </div>
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      clearImages();
+                    }}
+                    className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-background/80 text-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center hover:bg-background"
+                    aria-label="Remove user photo"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
                 </div>
-              </div>
-            )}
+              ) : (
+                <div className="w-20 h-20">
+                  <ImageUploader
+                    onImageUpload={setUserImageUrl}
+                    label="Your Photo"
+                  />
+                </div>
+              )}
+            </div>
           </div>
-
-          {!finalUserImageUrl && (
-            <ImageUploader
-              onImageUpload={setUserImageUrl}
-              label="Drag & drop your photo here, or click to select a file."
-            />
-          )}
           
           {error && (
             <div className="p-3 bg-destructive/20 border border-destructive/50 rounded-md text-destructive-foreground text-sm">
@@ -160,7 +164,7 @@ const SidePanel: React.FC = () => {
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !(!apiKey || !finalUserImageUrl || isLoading || (!garmentImageUrl && !prompt))) {
+                if (e.key === 'Enter' && !(!apiKey || !finalUserImageUrl || isLoading || (garmentImageUrls.length === 0 && !prompt))) {
                   handleGenerateClick();
                 }
               }}
@@ -168,7 +172,7 @@ const SidePanel: React.FC = () => {
             />
             <Button
               onClick={handleGenerateClick}
-              disabled={!apiKey || !finalUserImageUrl || isLoading || (!garmentImageUrl && !prompt)}
+              disabled={!apiKey || !finalUserImageUrl || isLoading || (garmentImageUrls.length === 0 && !prompt)}
               className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-2 rounded-full h-9 px-3"
             >
               {isLoading ? (

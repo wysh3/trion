@@ -5,11 +5,11 @@ import { Button } from './ui/Button';
 import { Input } from './ui/Input';
 import { Label } from './ui/Label';
 import ImageUploader from './ImageUploader';
-import { KeyRound, HardDriveUpload } from 'lucide-react';
+import { KeyRound, HardDriveUpload, X } from 'lucide-react';
 
 const Setup: React.FC = () => {
   const { apiKey, setApiKey } = useSettingsStore();
-  const { userImageUrl, defaultUserImageUrl, setUserImageUrl, setDefaultUserImageUrl } = useImageStore();
+  const { userImageUrl, defaultUserImageUrl, setUserImageUrl, setDefaultUserImageUrl, clearImages } = useImageStore();
   const [apiKeyValue, setApiKeyValue] = useState(apiKey);
   const [showSavedMessage, setShowSavedMessage] = useState(false);
 
@@ -59,9 +59,34 @@ const Setup: React.FC = () => {
           </div>
         )}
 
-        {!finalUserImageUrl && (
+        {finalUserImageUrl ? (
           <div className="space-y-2">
-             <Label className="flex items-center justify-start">
+            <Label className="flex items-center justify-between">
+              <div className="flex items-center">
+                <HardDriveUpload className="mr-2 h-4 w-4" />
+                Your Photo
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearImages}
+                className="h-6 w-6 p-0 text-destructive hover:bg-destructive/10"
+                aria-label="Remove photo"
+              >
+                <X className="w-3 h-3" />
+              </Button>
+            </Label>
+            <div className="relative group rounded-lg overflow-hidden shadow-lg border border-border">
+              <img
+                src={finalUserImageUrl}
+                alt="User"
+                className="w-full h-32 object-cover"
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Label className="flex items-center justify-start">
               <HardDriveUpload className="mr-2 h-4 w-4" />
               Your Photo
             </Label>
