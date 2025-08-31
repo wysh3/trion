@@ -22,10 +22,10 @@ async function urlToDataUrl(url: string): Promise<string> {
 }
 
 export const generateTryOnImage = async (
-  garmentImageUrl: string,
   userImageUrl: string,
   apiKey: string,
-  prompt?: string
+  prompt?: string,
+  garmentImageUrl?: string
 ): Promise<string | null> => {
   const { setResultImageUrl, setError, setIsLoading } = useImageStore.getState();
   setResultImageUrl(null);
@@ -33,22 +33,38 @@ export const generateTryOnImage = async (
   setIsLoading(true);
 
   try {
-    // OpenRouter expects data URLs directly.
-    const outfitDataUrl = await urlToDataUrl(garmentImageUrl);
     const userDataUrl = await urlToDataUrl(userImageUrl);
+    let messages: any[] = [];
 
-    const detailedPrompt = `Create a professional e-commerce fashion photo. Take the outfit from the first image provided and place it on the person from the second image. The final image should be a realistic, full-body shot of the person wearing the outfit, with the lighting and shadows adjusted to match a studio environment. If there is an additional prompt, use it to influence the style. Additional prompt: "${prompt || 'None'}"`;
+    if (garmentImageUrl) {
+      // If garment image is provided, use the original try-on flow
+      const outfitDataUrl = await urlToDataUrl(garmentImageUrl);
+      const detailedPrompt = `Create a professional e-commerce fashion photo. Take the outfit from the first image provided and place it on the person from the second image. The final image should be a realistic, full-body shot of the person wearing the outfit, with the lighting and shadows adjusted to match a studio environment. If there is an additional prompt, use it to influence the style. Additional prompt: "${prompt || 'None'}"`;
 
-    const messages = [
-      {
-        role: "user",
-        content: [
-          { type: "text", text: detailedPrompt },
-          { type: "image_url", image_url: { url: outfitDataUrl } },
-          { type: "image_url", image_url: { url: userDataUrl } },
-        ],
-      },
-    ];
+      messages = [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: detailedPrompt },
+            { type: "image_url", image_url: { url: outfitDataUrl } },
+            { type: "image_url", image_url: { url: userDataUrl } },
+          ],
+        },
+      ];
+    } else {
+      // If no garment image, use text-to-image generation with user reference
+      const detailedPrompt = `Create a professional e-commerce fashion photo based on the person in the provided image. The final image should be a realistic, full-body shot of the person with the lighting and shadows adjusted to match a studio environment. Use the following description to create the outfit: "${prompt || 'Please create a fashionable outfit'}"`;
+
+      messages = [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: detailedPrompt },
+            { type: "image_url", image_url: { url: userDataUrl } },
+          ],
+        },
+      ];
+    }
 
     const apiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: 'POST',

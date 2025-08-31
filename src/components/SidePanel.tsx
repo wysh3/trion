@@ -61,10 +61,14 @@ const SidePanel: React.FC = () => {
 
   const handleGenerateClick = () => {
     const imageToUse = userImageUrl || defaultUserImageUrl;
-    if (garmentImageUrl && imageToUse && apiKey) {
-      generateTryOnImage(garmentImageUrl, imageToUse, apiKey, prompt);
+    if (imageToUse && apiKey) {
+      if (!garmentImageUrl && !prompt) {
+        alert('Please provide either a garment image or a prompt.');
+        return;
+      }
+      generateTryOnImage(imageToUse, apiKey, prompt, garmentImageUrl || undefined);
     } else {
-      alert('Please provide an API key, a garment, and a user image.');
+      alert('Please provide an API key and a user image.');
     }
   };
 
@@ -155,11 +159,16 @@ const SidePanel: React.FC = () => {
               placeholder="A blue shirt, a red dress..."
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !(!apiKey || !finalUserImageUrl || isLoading || (!garmentImageUrl && !prompt))) {
+                  handleGenerateClick();
+                }
+              }}
               className="pr-24 rounded-full input-focus-theme pl-4"
             />
             <Button
               onClick={handleGenerateClick}
-              disabled={!apiKey || !garmentImageUrl || !finalUserImageUrl || isLoading}
+              disabled={!apiKey || !finalUserImageUrl || isLoading || (!garmentImageUrl && !prompt)}
               className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-2 rounded-full h-9 px-3"
             >
               {isLoading ? (
