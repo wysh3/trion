@@ -37,14 +37,18 @@ const ResultDisplay: React.FC = () => {
   }
 
   return (
-    <div className="space-y-4 animate-fade-in">
-      <div className="flex justify-between items-center">
-        <h3 className="text-lg font-semibold">Result</h3>
-        <Button variant="outline" size="icon" onClick={handleDownload}>
-          <Download className="h-4 w-4" />
-        </Button>
+    <div className="space-y-2 animate-fade-in">
+      <div className="flex justify-start">
+        <div className="max-w-[75%]">
+          <div className="flex justify-between items-center">
+            <h3 className="text-sm font-semibold text-muted-foreground">Result</h3>
+            <Button variant="ghost" size="icon" onClick={handleDownload} className="h-6 w-6">
+              <Download className="h-4 w-4" />
+            </Button>
+          </div>
+          <img src={resultImageUrl} alt="Generated try-on" className="mt-1 rounded-lg w-full shadow-lg" />
+        </div>
       </div>
-      <img src={resultImageUrl} alt="Generated try-on" className="rounded-lg w-full shadow-lg" />
     </div>
   );
 };

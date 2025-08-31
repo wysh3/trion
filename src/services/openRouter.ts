@@ -1,5 +1,26 @@
 import { useImageStore } from '../hooks/useImageStore';
 
+/**
+ * Helper to fetch an image from a URL and convert it to a base64 data URL.
+ * If the URL is already a data URL, it returns it directly.
+ */
+async function urlToDataUrl(url: string): Promise<string> {
+  if (url.startsWith('data:')) {
+    return url;
+  }
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch image from ${url}: ${response.statusText}`);
+  }
+  const blob = await response.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
 export const generateTryOnImage = async (
   garmentImageUrl: string,
   userImageUrl: string,
@@ -11,53 +32,57 @@ export const generateTryOnImage = async (
   setResultImageUrl(null);
   setError(null);
 
-  const initialPrompt = "You are an expert virtual tailor. Your job is to take the clothing item from the first image and flawlessly fit it onto the person in the second image. The output must be a photorealistic image of only the person wearing the garment, with a clean background. Do not include any text, logos, or extra elements in the final image.";
-  const fullPrompt = prompt ? `${initialPrompt} ${prompt}` : initialPrompt;
-
   try {
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
+    // OpenRouter expects data URLs directly.
+    const outfitDataUrl = await urlToDataUrl(garmentImageUrl);
+    const userDataUrl = await urlToDataUrl(userImageUrl);
+
+    const detailedPrompt = `Create a professional e-commerce fashion photo. Take the outfit from the first image provided and place it on the person from the second image. The final image should be a realistic, full-body shot of the person wearing the outfit, with the lighting and shadows adjusted to match a studio environment. If there is an additional prompt, use it to influence the style. Additional prompt: "${prompt || 'None'}"`;
+
+    const messages = [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: detailedPrompt },
+          { type: "image_url", image_url: { url: outfitDataUrl } },
+          { type: "image_url", image_url: { url: userDataUrl } },
+        ],
+      },
+    ];
+
+    const apiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: 'POST',
       headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": "https://trion-hackathon.ai",
-        "X-Title": "Trion Virtual Try-On"
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+        'HTTP-Referer': 'https://trion.extension',
+        'X-Title': 'Trion Virtual Try-On'
       },
       body: JSON.stringify({
-        "model": "google/gemini-2.5-flash-image-preview:free",
-        "messages": [
-          {
-            "role": "user",
-            "content": [
-              { "type": "text", "text": fullPrompt },
-              { "type": "image_url", "image_url": { "url": garmentImageUrl } },
-              { "type": "image_url", "image_url": { "url": userImageUrl } }
-            ]
-          }
-        ]
-      })
+        model: "google/gemini-2.5-flash-image-preview:free",
+        messages: messages,
+      }),
     });
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      const errorMessage = errorData?.error?.message || `API request failed: ${response.statusText}`;
+    if (!apiResponse.ok) {
+      const errorData = await apiResponse.json().catch(() => ({}));
+      const errorMessage = errorData.error?.message || 'Failed to generate image from OpenRouter API.';
+      console.error('OpenRouter API Error:', JSON.stringify(errorData, null, 2));
       throw new Error(errorMessage);
     }
 
-    const data = await response.json();
-    let resultUrl = data.choices?.[0]?.message?.content;
+    const responseData = await apiResponse.json();
+    
+    // The image is in `choices[0].message.images[0].image_url.url` based on user feedback.
+    const imageUrl = responseData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
 
-    if (typeof resultUrl !== 'string' || !resultUrl.startsWith('http')) {
-        const foundImage = JSON.stringify(data).match(/https?:\/\/[^"]+\.(?:png|jpg|jpeg|gif|webp)/);
-        resultUrl = foundImage ? foundImage[0] : null;
+    if (typeof imageUrl === 'string' && imageUrl.startsWith('data:image')) {
+      setResultImageUrl(imageUrl);
+      return imageUrl;
     }
 
-    if (resultUrl) {
-      setResultImageUrl(resultUrl);
-      return resultUrl;
-    } else {
-      throw new Error("No valid image URL found in API response. Check the console for the full response.");
-    }
+    console.error('No image data in OpenRouter response:', JSON.stringify(responseData, null, 2));
+    throw new Error('No compatible image data returned from the API.');
 
   } catch (error: any) {
     console.error("Error generating image:", error);

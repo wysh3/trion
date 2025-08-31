@@ -1,7 +1,5 @@
 import { create } from 'zustand';
 
-import { create } from 'zustand';
-
 interface ImageState {
   view: 'main' | 'settings';
   garmentImageUrl: string | null;

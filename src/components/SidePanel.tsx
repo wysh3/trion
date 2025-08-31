@@ -70,12 +70,13 @@ const SidePanel: React.FC = () => {
       <div className="flex-1 flex flex-col overflow-hidden">
         <div className="flex-1 flex flex-col p-4 space-y-4">
           <div className="grid grid-cols-2 gap-4 flex-shrink-0">
-            {garmentImageUrl && (
+            {garmentImageUrl ? (
               <div>
                 <h3 className="text-sm font-semibold text-muted-foreground">Garment</h3>
                 <img src={garmentImageUrl} alt="Garment" className="mt-1 rounded-md w-full aspect-square object-cover" />
               </div>
-            )}
+            ) : <div></div>}
+            
             {finalUserImageUrl && (
               <div>
                 <div className="flex justify-between items-center">
