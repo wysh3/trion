@@ -3,12 +3,16 @@ import { useImageStore } from '../hooks/useImageStore';
 export const generateTryOnImage = async (
   garmentImageUrl: string,
   userImageUrl: string,
-  apiKey: string
+  apiKey: string,
+  prompt?: string
 ): Promise<string | null> => {
   const { setIsLoading, setResultImageUrl, setError } = useImageStore.getState();
   setIsLoading(true);
   setResultImageUrl(null);
   setError(null);
+
+  const initialPrompt = "You are an expert virtual tailor. Your job is to take the clothing item from the first image and flawlessly fit it onto the person in the second image. The output must be a photorealistic image of only the person wearing the garment, with a clean background. Do not include any text, logos, or extra elements in the final image.";
+  const fullPrompt = prompt ? `${initialPrompt} ${prompt}` : initialPrompt;
 
   try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -25,10 +29,7 @@ export const generateTryOnImage = async (
           {
             "role": "user",
             "content": [
-              {
-                "type": "text",
-                "text": "You are an expert virtual tailor. Your job is to take the clothing item from the first image and flawlessly fit it onto the person in the second image. The output must be a photorealistic image of only the person wearing the garment, with a clean background. Do not include any text, logos, or extra elements in the final image."
-              },
+              { "type": "text", "text": fullPrompt },
               { "type": "image_url", "image_url": { "url": garmentImageUrl } },
               { "type": "image_url", "image_url": { "url": userImageUrl } }
             ]

@@ -1,20 +1,22 @@
 import React, { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { useImageStore } from '../hooks/useImageStore';
 
-const ImageUploader: React.FC = () => {
-  const { setUserImageUrl } = useImageStore();
+interface ImageUploaderProps {
+  onImageUpload: (base64: string) => void;
+  label: string;
+}
 
+const ImageUploader: React.FC<ImageUploaderProps> = ({ onImageUpload, label }) => {
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setUserImageUrl(reader.result as string);
+        onImageUpload(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
-  }, [setUserImageUrl]);
+  }, [onImageUpload]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -29,7 +31,7 @@ const ImageUploader: React.FC = () => {
       ${isDragActive ? 'border-primary' : 'border-border'}`}
     >
       <input {...getInputProps()} />
-      <p className="text-muted-foreground">Drag & drop your photo here, or click to select a file.</p>
+      <p className="text-muted-foreground">{label}</p>
     </div>
   );
 };

@@ -7,24 +7,23 @@ const Header: React.FC = () => {
   const { view, setView } = useImageStore();
 
   return (
-    <header className="flex items-center justify-between p-4 border-b">
+    <header className="flex items-center justify-between p-2">
       {view === 'settings' ? (
         <Button variant="ghost" size="icon" onClick={() => setView('main')}>
-          <ArrowLeft className="h-6 w-6" />
+          <ArrowLeft className="h-5 w-5" />
         </Button>
       ) : (
-        <div className="w-10" />
+        <div className="w-9" /> // Placeholder for spacing
       )}
       <div className="text-center">
-        <h1 className="text-2xl font-bold text-foreground">Trion</h1>
-        <p className="text-sm text-muted-foreground">Virtual Try-On Assistant</p>
+        <h1 className="text-xl font-bold tracking-tight text-foreground">Trion</h1>
       </div>
       {view === 'main' ? (
         <Button variant="ghost" size="icon" onClick={() => setView('settings')}>
-          <Settings className="h-6 w-6" />
+          <Settings className="h-5 w-5" />
         </Button>
       ) : (
-        <div className="w-10" />
+        <div className="w-9" /> // Placeholder for spacing
       )}
     </header>
   );
