@@ -77,28 +77,17 @@ export const generateTryOnImage = async (
       ];
     }
 
-    const apiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-        'HTTP-Referer': 'https://trion.extension',
-        'X-Title': 'Trion Virtual Try-On'
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash-image-preview:free",
-        messages: messages,
-      }),
+    const response = await new Promise<any>((resolve, reject) => {
+      chrome.runtime.sendMessage({ type: 'generateTryOn', apiKey, messages }, (response) => {
+        if (response.error) {
+          reject(new Error(response.error));
+        } else {
+          resolve(response.data);
+        }
+      });
     });
 
-    if (!apiResponse.ok) {
-      const errorData = await apiResponse.json().catch(() => ({}));
-      const errorMessage = errorData.error?.message || 'Failed to generate image from OpenRouter API.';
-      console.error('OpenRouter API Error:', JSON.stringify(errorData, null, 2));
-      throw new Error(errorMessage);
-    }
-
-    const responseData = await apiResponse.json();
+    const responseData = response;
     
     // The image is in `choices[0].message.images[0].image_url.url` based on user feedback.
     const imageUrl = responseData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
