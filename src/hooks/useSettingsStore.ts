@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist, StateStorage } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
 
 interface SettingsState {
   apiKey: string;
@@ -8,15 +8,16 @@ interface SettingsState {
   setTheme: (theme: 'light' | 'dark' | 'automatic') => void;
 }
 
-const chromeStorage: StateStorage = {
-  getItem: async (name: string): Promise<string | null> => {
+const chromeStorage = {
+  getItem: async (name: string) => {
     const result = await chrome.storage.local.get(name);
-    return result[name] || null;
+    const value = result[name];
+    return value ? JSON.parse(value) : null;
   },
-  setItem: async (name: string, value: string): Promise<void> => {
-    await chrome.storage.local.set({ [name]: value });
+  setItem: async (name: string, value: unknown) => {
+    await chrome.storage.local.set({ [name]: JSON.stringify(value) });
   },
-  removeItem: async (name: string): Promise<void> => {
+  removeItem: async (name: string) => {
     await chrome.storage.local.remove(name);
   },
 };
