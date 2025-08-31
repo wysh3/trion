@@ -21,7 +21,6 @@ const SidePanel: React.FC = () => {
     resultImageUrl,
     setUserImageUrl,
     setGarmentImageUrl,
-    isLoading,
     error,
     clearImages,
   } = useImageStore();
@@ -152,12 +151,10 @@ const SidePanel: React.FC = () => {
             />
             <Button
               onClick={handleGenerateClick}
-              disabled={isLoading || !apiKey || !garmentImageUrl || !finalUserImageUrl}
+              disabled={!apiKey || !garmentImageUrl || !finalUserImageUrl}
               className="absolute right-1 top-1/2 -translate-y-1/2"
             >
-              {isLoading ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              ) : 'Trion'}
+              Trion
             </Button>
           </div>
         </div>

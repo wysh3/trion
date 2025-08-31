@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { useSettingsStore } from '../hooks/useSettingsStore';
 import { useImageStore } from '../hooks/useImageStore';
 import { Button } from './ui/Button';
@@ -54,7 +54,7 @@ const Setup: React.FC = () => {
               <Button onClick={handleSaveKey} size="sm" className="w-full">
                 Save API Key
               </Button>
-              {showSavedMessage && <span className="text-sm text-green-500 animate-pulse">Saved!</span>}
+              {showSavedMessage && <span className="text-sm text-green-500">Saved!</span>}
             </div>
           </div>
         )}

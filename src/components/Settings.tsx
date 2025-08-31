@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useImageStore } from '../hooks/useImageStore';
 import { Button } from './ui/Button';
 import { Input } from './ui/Input';
@@ -44,7 +44,7 @@ const Settings = () => {
             <Button onClick={handleSave} size="sm">
               Save Key
             </Button>
-            {showSavedMessage && <span className="text-sm text-green-500 animate-pulse">Saved!</span>}
+            {showSavedMessage && <span className="text-sm text-green-500">Saved!</span>}
           </div>
         </div>
       </div>

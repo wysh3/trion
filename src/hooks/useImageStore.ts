@@ -6,14 +6,12 @@ interface ImageState {
   userImageUrl: string | null;
   defaultUserImageUrl: string | null;
   resultImageUrl: string | null;
-  isLoading: boolean;
   error: string | null;
   setView: (view: 'main' | 'settings') => void;
   setGarmentImageUrl: (url: string | null) => void;
   setUserImageUrl: (url: string | null) => void;
   setDefaultUserImageUrl: (url: string | null) => void;
   setResultImageUrl: (url: string | null) => void;
-  setIsLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
   clearImages: () => void;
 }
@@ -24,7 +22,6 @@ export const useImageStore = create<ImageState>((set) => ({
   userImageUrl: null,
   defaultUserImageUrl: null,
   resultImageUrl: null,
-  isLoading: false,
   error: null,
   setView: (view) => set({ view }),
   setGarmentImageUrl: (url) => set({ garmentImageUrl: url, error: null }),
@@ -38,9 +35,8 @@ export const useImageStore = create<ImageState>((set) => ({
     }
   },
   setResultImageUrl: (url) => set({ resultImageUrl: url }),
-  setIsLoading: (loading) => set({ isLoading: loading }),
-  setError: (error) => set({ error: error, isLoading: false }),
-  clearImages: () => set({ userImageUrl: null, resultImageUrl: null, error: null, isLoading: false }),
+  setError: (error) => set({ error: error }),
+  clearImages: () => set({ userImageUrl: null, resultImageUrl: null, error: null }),
 }));
 
 // Load default user image from storage on startup

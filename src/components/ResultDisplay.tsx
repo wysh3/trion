@@ -5,7 +5,7 @@ import { Button } from './ui/Button';
 import ImageViewer from './ImageViewer';
 
 const ResultDisplay: React.FC = () => {
-  const { resultImageUrl, isLoading } = useImageStore();
+  const { resultImageUrl } = useImageStore();
   const [isViewerOpen, setIsViewerOpen] = useState(false);
 
   const handleDownload = (e: React.MouseEvent) => {
@@ -24,20 +24,6 @@ const ResultDisplay: React.FC = () => {
     setIsViewerOpen(true);
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-40 bg-muted/20 rounded-lg border border-dashed border-border p-6">
-        <div className="flex flex-col items-center space-y-3">
-          <div className="flex space-x-2">
-            <div className="w-3 h-3 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-            <div className="w-3 h-3 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-            <div className="w-3 h-3 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-          </div>
-          <p className="text-muted-foreground text-sm font-medium">Processing your image...</p>
-        </div>
-      </div>
-    );
-  }
 
   if (!resultImageUrl) {
     return (

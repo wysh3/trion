@@ -27,8 +27,7 @@ export const generateTryOnImage = async (
   apiKey: string,
   prompt?: string
 ): Promise<string | null> => {
-  const { setIsLoading, setResultImageUrl, setError } = useImageStore.getState();
-  setIsLoading(true);
+  const { setResultImageUrl, setError } = useImageStore.getState();
   setResultImageUrl(null);
   setError(null);
 
@@ -88,7 +87,5 @@ export const generateTryOnImage = async (
     console.error("Error generating image:", error);
     setError(error.message || "An unknown error occurred.");
     return null;
-  } finally {
-    setIsLoading(false);
   }
 };

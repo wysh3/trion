@@ -25,7 +25,7 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
 }) => {
   if (!isOpen || !imageUrl) return null;
 
-  const handleBackdropClick = (e: React.MouseEvent) => {
+  const handleBackdropClick = () => {
     // Close when clicking anywhere on the backdrop (outside the image container)
     onClose();
   };
