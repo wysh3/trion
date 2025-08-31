@@ -7,12 +7,14 @@ interface ImageState {
   defaultUserImageUrl: string | null;
   resultImageUrl: string | null;
   error: string | null;
+  isLoading: boolean;
   setView: (view: 'main' | 'settings') => void;
   setGarmentImageUrl: (url: string | null) => void;
   setUserImageUrl: (url: string | null) => void;
   setDefaultUserImageUrl: (url: string | null) => void;
   setResultImageUrl: (url: string | null) => void;
   setError: (error: string | null) => void;
+  setIsLoading: (loading: boolean) => void;
   clearImages: () => void;
 }
 
@@ -23,6 +25,7 @@ export const useImageStore = create<ImageState>((set) => ({
   defaultUserImageUrl: null,
   resultImageUrl: null,
   error: null,
+  isLoading: false,
   setView: (view) => set({ view }),
   setGarmentImageUrl: (url) => set({ garmentImageUrl: url, error: null }),
   setUserImageUrl: (url) => set({ userImageUrl: url, resultImageUrl: null, error: null }),
@@ -36,6 +39,7 @@ export const useImageStore = create<ImageState>((set) => ({
   },
   setResultImageUrl: (url) => set({ resultImageUrl: url }),
   setError: (error) => set({ error: error }),
+  setIsLoading: (loading: boolean) => set({ isLoading: loading }),
   clearImages: () => set({ userImageUrl: null, resultImageUrl: null, error: null }),
 }));
 

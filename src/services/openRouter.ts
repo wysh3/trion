@@ -27,9 +27,10 @@ export const generateTryOnImage = async (
   apiKey: string,
   prompt?: string
 ): Promise<string | null> => {
-  const { setResultImageUrl, setError } = useImageStore.getState();
+  const { setResultImageUrl, setError, setIsLoading } = useImageStore.getState();
   setResultImageUrl(null);
   setError(null);
+  setIsLoading(true);
 
   try {
     // OpenRouter expects data URLs directly.
@@ -87,5 +88,7 @@ export const generateTryOnImage = async (
     console.error("Error generating image:", error);
     setError(error.message || "An unknown error occurred.");
     return null;
+  } finally {
+    setIsLoading(false);
   }
 };

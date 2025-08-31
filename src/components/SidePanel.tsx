@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ZoomIn } from 'lucide-react';
+import { ZoomIn, Loader } from 'lucide-react';
 import { useImageStore } from '../hooks/useImageStore';
 import { useSettingsStore } from '../hooks/useSettingsStore';
 import Header from './Header';
@@ -19,6 +19,7 @@ const SidePanel: React.FC = () => {
     userImageUrl,
     defaultUserImageUrl,
     resultImageUrl,
+    isLoading,
     setUserImageUrl,
     setGarmentImageUrl,
     error,
@@ -151,10 +152,17 @@ const SidePanel: React.FC = () => {
             />
             <Button
               onClick={handleGenerateClick}
-              disabled={!apiKey || !garmentImageUrl || !finalUserImageUrl}
-              className="absolute right-1 top-1/2 -translate-y-1/2"
+              disabled={!apiKey || !garmentImageUrl || !finalUserImageUrl || isLoading}
+              className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-2"
             >
-              Trion
+              {isLoading ? (
+                <>
+                  <Loader className="w-4 h-4 animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                'Trion'
+              )}
             </Button>
           </div>
         </div>
