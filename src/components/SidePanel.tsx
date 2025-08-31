@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ZoomIn } from 'lucide-react';
 import { useImageStore } from '../hooks/useImageStore';
 import { useSettingsStore } from '../hooks/useSettingsStore';
 import Header from './Header';
@@ -6,6 +7,7 @@ import ImageUploader from './ImageUploader';
 import ResultDisplay from './ResultDisplay';
 import Settings from './Settings';
 import Setup from './Setup';
+import ImageViewer from './ImageViewer';
 import { generateTryOnImage } from '../services/openRouter';
 import { Button } from './ui/Button';
 import { Input } from './ui/Input';
@@ -16,6 +18,7 @@ const SidePanel: React.FC = () => {
     garmentImageUrl,
     userImageUrl,
     defaultUserImageUrl,
+    resultImageUrl,
     setUserImageUrl,
     setGarmentImageUrl,
     isLoading,
@@ -24,6 +27,8 @@ const SidePanel: React.FC = () => {
   } = useImageStore();
   const { apiKey, theme } = useSettingsStore();
   const [prompt, setPrompt] = useState('');
+  const [viewerImage, setViewerImage] = useState<string | null>(null);
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
 
   useEffect(() => {
     const applyTheme = () => {
@@ -58,6 +63,12 @@ const SidePanel: React.FC = () => {
 
   const finalUserImageUrl = userImageUrl || defaultUserImageUrl;
   const needsSetup = !apiKey || !finalUserImageUrl;
+  const hasResult = !!resultImageUrl;
+
+  const handleImageClick = (imageUrl: string) => {
+    setViewerImage(imageUrl);
+    setIsViewerOpen(true);
+  };
 
   const renderContent = () => {
     if (view === 'settings') {
@@ -68,22 +79,46 @@ const SidePanel: React.FC = () => {
     }
     return (
       <div className="flex-1 flex flex-col overflow-hidden">
-        <div className="flex-1 flex flex-col p-4 space-y-4">
-          <div className="grid grid-cols-2 gap-4 flex-shrink-0">
+        <div className="flex-1 flex flex-col p-4 space-y-4 overflow-auto">
+          <div className="flex gap-4 flex-shrink-0 justify-end flex-wrap">
             {garmentImageUrl ? (
-              <div>
-                <h3 className="text-sm font-semibold text-muted-foreground">Garment</h3>
-                <img src={garmentImageUrl} alt="Garment" className="mt-1 rounded-md w-full aspect-square object-cover" />
+              <div className={`${hasResult ? 'scale-90 origin-center transition-all duration-300' : ''}`}>
+                <h3 className="text-sm font-semibold text-muted-foreground mb-1">Garment</h3>
+                <div
+                  className="relative group cursor-pointer rounded-lg shadow-lg overflow-hidden"
+                  onClick={() => handleImageClick(garmentImageUrl)}
+                >
+                  <img
+                    src={garmentImageUrl}
+                    alt="Garment"
+                    className={`${hasResult ? 'w-20 h-20' : 'w-24 h-24'} object-cover transition-transform group-hover:scale-110 duration-300`}
+                  />
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                    <ZoomIn className="w-5 h-5 text-white" />
+                  </div>
+                </div>
               </div>
             ) : <div></div>}
             
             {finalUserImageUrl && (
-              <div>
+              <div className={`${hasResult ? 'scale-90 origin-center transition-all duration-300' : ''}`}>
                 <div className="flex justify-between items-center">
-                  <h3 className="text-sm font-semibold text-muted-foreground">Your Photo</h3>
-                  {userImageUrl && <Button variant="link" size="sm" onClick={clearImages} className="h-auto p-0">Clear</Button>}
+                  <h3 className="text-sm font-semibold text-muted-foreground mb-1">Your Photo</h3>
+                  {userImageUrl && <Button variant="link" size="sm" onClick={clearImages} className="h-auto p-0 text-xs">Clear</Button>}
                 </div>
-                <img src={finalUserImageUrl} alt="User" className="mt-1 rounded-md w-full aspect-square object-cover" />
+                <div
+                  className="relative group cursor-pointer rounded-lg shadow-lg overflow-hidden"
+                  onClick={() => handleImageClick(finalUserImageUrl)}
+                >
+                  <img
+                    src={finalUserImageUrl}
+                    alt="User"
+                    className={`${hasResult ? 'w-20 h-20' : 'w-24 h-24'} object-cover transition-transform group-hover:scale-110 duration-300`}
+                  />
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                    <ZoomIn className="w-5 h-5 text-white" />
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -102,7 +137,7 @@ const SidePanel: React.FC = () => {
             </div>
           )}
           
-          <div className="flex-1 min-h-0">
+          <div className="flex-1 min-h-40 flex items-center justify-center">
             <ResultDisplay />
           </div>
         </div>
@@ -120,10 +155,19 @@ const SidePanel: React.FC = () => {
               disabled={isLoading || !apiKey || !garmentImageUrl || !finalUserImageUrl}
               className="absolute right-1 top-1/2 -translate-y-1/2"
             >
-              {isLoading ? '...' : 'Trion'}
+              {isLoading ? (
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              ) : 'Trion'}
             </Button>
           </div>
         </div>
+
+        <ImageViewer
+          isOpen={isViewerOpen}
+          onClose={() => setIsViewerOpen(false)}
+          imageUrl={viewerImage}
+          alt="Uploaded image"
+        />
       </div>
     );
   };

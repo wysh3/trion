@@ -1,18 +1,15 @@
-import React from 'react';
-import { Download } from 'lucide-react';
+import React, { useState } from 'react';
+import { Download, ZoomIn } from 'lucide-react';
 import { useImageStore } from '../hooks/useImageStore';
 import { Button } from './ui/Button';
-
-const LoadingSpinner: React.FC = () => (
-  <div className="flex justify-center items-center p-8">
-    <div className="w-10 h-10 border-4 border-border border-t-primary rounded-full animate-spin"></div>
-  </div>
-);
+import ImageViewer from './ImageViewer';
 
 const ResultDisplay: React.FC = () => {
   const { resultImageUrl, isLoading } = useImageStore();
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
 
-  const handleDownload = () => {
+  const handleDownload = (e: React.MouseEvent) => {
+    e.stopPropagation();
     if (resultImageUrl) {
       const link = document.createElement('a');
       link.href = resultImageUrl;
@@ -23,33 +20,74 @@ const ResultDisplay: React.FC = () => {
     }
   };
 
+  const handleImageClick = () => {
+    setIsViewerOpen(true);
+  };
+
   if (isLoading) {
     return (
-      <div className="text-center space-y-2">
-        <LoadingSpinner />
-        <p className="text-muted-foreground animate-pulse">Creating your virtual try-on...</p>
+      <div className="flex flex-col items-center justify-center min-h-40 bg-muted/20 rounded-lg border border-dashed border-border p-6">
+        <div className="flex flex-col items-center space-y-3">
+          <div className="flex space-x-2">
+            <div className="w-3 h-3 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+            <div className="w-3 h-3 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+            <div className="w-3 h-3 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+          </div>
+          <p className="text-muted-foreground text-sm font-medium">Processing your image...</p>
+        </div>
       </div>
     );
   }
 
   if (!resultImageUrl) {
-    return null;
+    return (
+      <div className="flex items-center justify-center min-h-40 bg-muted/10 rounded-lg border border-dashed border-border">
+        <p className="text-muted-foreground text-sm">Your try-on result will appear here</p>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-2 animate-fade-in">
-      <div className="flex justify-start">
-        <div className="max-w-[75%]">
-          <div className="flex justify-between items-center">
-            <h3 className="text-sm font-semibold text-muted-foreground">Result</h3>
-            <Button variant="ghost" size="icon" onClick={handleDownload} className="h-6 w-6">
-              <Download className="h-4 w-4" />
-            </Button>
+    <>
+      <div className="space-y-2 animate-fade-in">
+        <div className="flex justify-start">
+          <div className="w-full max-w-[320px] mx-auto">
+            <div className="flex justify-between items-center mb-2">
+              <h3 className="text-sm font-semibold text-muted-foreground">Result</h3>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleDownload}
+                className="h-6 w-6"
+                title="Download"
+              >
+                <Download className="h-3 w-3" />
+              </Button>
+            </div>
+            <div
+              className="relative group cursor-pointer rounded-lg shadow-lg overflow-hidden"
+              onClick={handleImageClick}
+            >
+              <img
+                src={resultImageUrl}
+                alt="Generated try-on"
+                className="w-full h-auto max-h-80 object-contain transition-transform group-hover:scale-105 duration-300"
+              />
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                <ZoomIn className="w-8 h-8 text-white" />
+              </div>
+            </div>
           </div>
-          <img src={resultImageUrl} alt="Generated try-on" className="mt-1 rounded-lg w-full shadow-lg" />
         </div>
       </div>
-    </div>
+
+      <ImageViewer
+        isOpen={isViewerOpen}
+        onClose={() => setIsViewerOpen(false)}
+        imageUrl={resultImageUrl}
+        alt="Generated try-on result"
+      />
+    </>
   );
 };
 
